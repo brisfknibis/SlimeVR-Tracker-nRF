@@ -186,13 +186,16 @@ void sensor_scan_thread(void)
 	sys_interface_resume(); // make sure interfaces are enabled
 	k_msleep(25); // Wait for IMU to power up and stabilize before scanning
 	err = sensor_scan(); // IMUs discovery
-	if (err)
+	for (int retries = 0; err && retries < 5; retries++)
 	{
-		k_msleep(25); // Additional delay before retry to allow IMU to stabilize
-		LOG_INF("Retrying sensor detection");
+		k_msleep(25 * (retries + 1)); // Increasing delay before retry to allow IMU to stabilize
+		LOG_INF("Retrying sensor detection (attempt %d)", retries + 2);
 
-		// Reset address before retrying sensor detection
+		// Reset addresses and registers before retrying sensor detection
 		sensor_imu_dev.addr = 0x00;
+		sensor_imu_dev_reg = 0xFF;
+		sensor_mag_dev.addr = 0x00;
+		sensor_mag_dev_reg = 0xFF;
 
 		err = sensor_scan(); // on POR, the sensor may not be ready yet
 	}
