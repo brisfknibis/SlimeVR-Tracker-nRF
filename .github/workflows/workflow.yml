@@ -84,9 +84,11 @@ jobs:
           ~/zephyr-sdk-0.17.4/setup.sh -c -t arm-zephyr-eabi
 
       - name: 📂 Cloning Triggered Repository/Branch
+        # On pull_request events GITHUB_REF_NAME is "<pr>/merge" which is not a
+        # clonable branch, so use the PR head branch (GITHUB_HEAD_REF) instead
         run: |
           cd zephyr-workspace
-          git clone --single-branch --recurse-submodules -b $GITHUB_REF_NAME $GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git
+          git clone --single-branch --recurse-submodules -b ${GITHUB_HEAD_REF:-$GITHUB_REF_NAME} $GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git
 
       - name: ♻️ Initialize Zephyr Workspace
         # Set up the Zephyr workspace and install the Python dependencies
